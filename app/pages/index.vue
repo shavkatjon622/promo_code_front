@@ -1,5 +1,5 @@
 <script setup lang="ts">
-const { getPromos, getCategories, getBrands, getBrandDetail } = useApi()
+const { getPromos, getCategories, getSliders, getSettings } = useApi()
 
 const activeCategory = ref<number | null>(null)
 const currentPage = ref(1)
@@ -28,12 +28,11 @@ watch(currentPage, () => {
   window.scrollTo({ top: 0, behavior: 'smooth' })
 })
 
-const { data: brands } = await useAsyncData('home-brands', () => getBrands())
-const firstBrandId = computed(() => brands.value?.[0]?.id)
-const { data: sliderBrand } = await useAsyncData(
-  'slider-brand',
-  () => (firstBrandId.value ? getBrandDetail(firstBrandId.value) : null),
-  { watch: [firstBrandId] }
+// Hero slider — barcha brend slaydlari, admin belgilagan songacha cheklangan
+const { data: sliders } = await useAsyncData('sliders', () => getSliders())
+const { data: siteSettings } = await useAsyncData('site-settings', () => getSettings())
+const heroSlides = computed(() =>
+  (sliders.value ?? []).slice(0, siteSettings.value?.max_sliders ?? 5)
 )
 
 useSeoMeta({
@@ -45,7 +44,7 @@ useSeoMeta({
 <template>
   <div class="bg-gray-50 dark:bg-gray-900 min-h-screen transition-colors">
     <div class="max-w-6xl mx-auto px-4 py-8">
-      <BrandSlider v-if="sliderBrand" :brand="sliderBrand" class="mb-8" />
+      <BrandSlider v-if="heroSlides.length" :slides="heroSlides" class="mb-8" />
 
       <h1 class="text-2xl md:text-3xl font-bold text-gray-900 dark:text-white mb-6">
         Barcha promokodlar

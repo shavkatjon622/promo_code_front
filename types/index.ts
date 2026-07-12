@@ -54,3 +54,6 @@ export interface PaginatedResponse<T> {
   previous: string | null
   results: T[]
 }
+export interface SiteSettings {
+  max_sliders: number
+}

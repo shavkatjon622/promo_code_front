@@ -2,6 +2,8 @@ import type {
   Category,
   Brand,
   BrandDetail,
+  BrandSlider,
+  SiteSettings,
   PromoCodeList,
   PromoCodeDetail,
   PaginatedResponse
@@ -25,6 +27,15 @@ export const useApi = () => {
     return await $fetch<BrandDetail>(`/brands/${id}/`, { baseURL })
   }
 
+  const getSliders = async (): Promise<BrandSlider[]> => {
+    const data = await $fetch<PaginatedResponse<BrandSlider> | BrandSlider[]>('/brands/sliders/', { baseURL })
+    return Array.isArray(data) ? data : data.results
+  }
+
+  const getSettings = async (): Promise<SiteSettings> => {
+    return await $fetch<SiteSettings>('/settings/', { baseURL })
+  }
+
   const getPromos = async (params?: {
     category?: number
     brand?: number
@@ -45,6 +56,8 @@ export const useApi = () => {
     getCategories,
     getBrands,
     getBrandDetail,
+    getSliders,
+    getSettings,
     getPromos,
     getPromoDetail
   }
